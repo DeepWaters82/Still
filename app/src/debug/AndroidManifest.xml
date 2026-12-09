@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Version de débogage seulement : un faux opérateur d'appels (ConnectionService) pour faire sonner
+  un vrai appel entrant, avec l'écran d'appel du système, sur un téléphone sans SIM.
+  adb shell am broadcast -a io.github.deepwaters82.still.TEST_TELECOM -p io.github.deepwaters82.still \
+    -\-es state ring|answer|end [-\-es name …]
+  Le compte d'appel « Still (essais) » doit être activé une fois (Réglages › Comptes d'appel, ou
+  adb shell telecom set-phone-account-enabled io.github.deepwaters82.still/.TestCallService still-test 0).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <service
+            android:name=".TestCallService"
+            android:exported="true"
+            android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.ConnectionService" />
+            </intent-filter>
+        </service>
+        <receiver
+            android:name=".TestCallReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.github.deepwaters82.still.TEST_TELECOM" />
+            </intent-filter>
+        </receiver>
+        <!-- Fausse session média (aucun son) : -\-es state play|pause|stop -->
+        <receiver
+            android:name=".TestMediaReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.github.deepwaters82.still.TEST_MEDIA" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
