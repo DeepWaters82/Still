@@ -1,0 +1,1 @@
+Fixes the clock disappearing on short screens (Galaxy S23 in landscape) when the notification list is docked and music is playing: the player now uses a lower layout there.

@@ -474,6 +474,9 @@ class StillLayout(context: Context) : ViewGroup(context) {
       val under = docked && land && (fullBleed || !showPhoto)
       val tall = (!showPhoto || under) && land && !flex
       media.tall = tall
+      // Sous l'heure, sur un écran bas (S23 en paysage : 312 dp utiles), la version haute prenait
+      // presque toute la hauteur et l'horloge disparaissait (0.7.4) : version basse.
+      media.low = under && (b - t) < dpi(340)
       val tw = if (tall && !under) min(r - (w * 0.56f).toInt() - gap / 2, maxW) else min(r - l, maxW)
       media.measure(
         MeasureSpec.makeMeasureSpec(tw, MeasureSpec.EXACTLY),

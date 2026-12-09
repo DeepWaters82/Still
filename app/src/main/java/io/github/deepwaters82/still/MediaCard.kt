@@ -219,6 +219,18 @@ class MediaCard(context: Context) : LinearLayout(context) {
     }
 
   /**
+   * Version basse (0.7.4) : liste ancrée sur un écran bas (S23 en paysage, 312 dp utiles), où la
+   * version haute, sous l'heure, ne laissait plus de place à l'horloge. Deux rangées : pochette,
+   * titre et Lecture ; Précédent, barre et Suivant, les temps sous la barre.
+   */
+  var low = false
+    set(v) {
+      if (field == v) return
+      field = v
+      arrange()
+    }
+
+  /**
    * Style « Android » (0.6.9, `Prefs.mediaStock`) : comme le lecteur des Réglages rapides
    * d'Android 13+ : pochette en fond sous un voile de sa couleur, icône de l'appli, bouton
    * lecture dans un carré arrondi de la couleur d'accent, barre ondulée entre Précédent et Suivant.
@@ -269,6 +281,7 @@ class MediaCard(context: Context) : LinearLayout(context) {
     background = bg
     clipToOutline = false
     outlineProvider = ViewOutlineProvider.BACKGROUND
+    if (low) { arrangeStillLow(); return }
     val artPx = dpi(if (tall) 86 else 64)
     row.addView(art, LayoutParams(artPx, artPx))
     row.addView(texts, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dpi(14); marginEnd = dpi(4) })
@@ -304,6 +317,31 @@ class MediaCard(context: Context) : LinearLayout(context) {
     }
   }
 
+  /** Version basse du style Still : comme la carte « Android », sans pochette en fond. */
+  private fun arrangeStillLow() {
+    setPadding(dpi(14), dpi(14), dpi(12), dpi(10))
+    title.maxLines = 1
+    title.textSize = 16f
+    artist.textSize = 13f
+    styleMediaButton(prev, 26, 60, null)
+    styleMediaButton(next, 26, 60, null)
+    styleMediaButton(play, 36, 58, null)
+    row.addView(art, LayoutParams(dpi(56), dpi(56)))
+    row.addView(texts, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dpi(14); marginEnd = dpi(8) })
+    row.addView(play, LayoutParams(dpi(58), dpi(58)))
+    addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+    bottomRow.addView(prev, LayoutParams(dpi(60), dpi(60)))
+    bottomRow.addView(progress, LayoutParams(0, dpi(6), 1f).apply { marginStart = dpi(2); marginEnd = dpi(2) })
+    bottomRow.addView(next, LayoutParams(dpi(60), dpi(60)))
+    addView(bottomRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+      topMargin = dpi(2); marginStart = -dpi(10); marginEnd = -dpi(6)
+    })
+    // Temps sous la barre, alignés sur ses extrémités.
+    addView(times, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+      topMargin = -dpi(16); marginStart = dpi(52); marginEnd = dpi(56)
+    })
+  }
+
   private fun arrangeStock() {
     background = cover
     // Coins arrondis : la pochette est rognée par le contour de la carte.
@@ -314,21 +352,26 @@ class MediaCard(context: Context) : LinearLayout(context) {
     // peuvent rebondir au-delà de leur place.
     clipToOutline = false
     setPadding(dpi(20), dpi(18), dpi(14), dpi(12))
-    title.maxLines = if (tall) 2 else 1
-    title.textSize = if (tall) 18f else 16f
-    artist.textSize = if (tall) 14f else 13f
+    val big = tall && !low
+    title.maxLines = if (big) 2 else 1
+    title.textSize = if (big) 18f else 16f
+    artist.textSize = if (big) 14f else 13f
     styleMediaButton(prev, 26, 60, null)
     styleMediaButton(next, 26, 60, null)
     styleMediaButton(play, 30, 60, playFill)
-    addView(appIcon, LayoutParams(dpi(24), dpi(24)))
+    // Version basse : l'icône de l'appli sur la rangée du titre plutôt qu'au-dessus.
+    if (low) row.addView(appIcon, LayoutParams(dpi(24), dpi(24)).apply { marginEnd = dpi(12) })
+    else addView(appIcon, LayoutParams(dpi(24), dpi(24)))
     row.addView(texts, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dpi(12) })
     row.addView(play, LayoutParams(dpi(60), dpi(60)).apply { marginEnd = dpi(4) })
-    addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dpi(if (tall) 14 else 8) })
+    addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+      topMargin = if (low) 0 else dpi(if (big) 14 else 8)
+    })
     bottomRow.addView(prev, LayoutParams(dpi(60), dpi(60)))
     bottomRow.addView(progress, LayoutParams(0, dpi(28), 1f).apply { marginStart = dpi(2); marginEnd = dpi(2) })
     bottomRow.addView(next, LayoutParams(dpi(60), dpi(60)))
     addView(bottomRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-      topMargin = dpi(if (tall) 12 else 4); marginStart = -dpi(16); marginEnd = -dpi(6)
+      topMargin = dpi(if (big) 12 else 4); marginStart = -dpi(16); marginEnd = -dpi(6)
     })
     // Temps écoulé et durée sous la barre, alignés sur ses extrémités.
     addView(times, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {

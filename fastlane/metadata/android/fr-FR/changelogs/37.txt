@@ -1,0 +1,1 @@
+Corrige l'horloge qui disparaissait sur les écrans bas (Galaxy S23 en paysage) avec la liste des notifications ancrée et de la musique : le lecteur y prend une version plus basse.
