@@ -2,6 +2,8 @@
 
 Un mode veille simple et discret pour la charge du téléphone, dans l'esprit du mode StandBy d'iOS.
 
+![Still : l'heure, la batterie et le lecteur](fastlane/metadata/android/fr-FR/images/phoneScreenshots/1.png)
+
 Posé de côté sur son chargeur (filaire ou sans fil), le téléphone affiche :
 
 - une **horloge** numérique ou analogique (au choix dans les réglages) ;
