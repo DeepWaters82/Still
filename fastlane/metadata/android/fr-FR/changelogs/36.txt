@@ -1,0 +1,1 @@
+Première version publique, signée avec la clé de Still. Barre de progression touchable, lecteur style Android, entrée et sortie plus propres (plus de rotation visible).

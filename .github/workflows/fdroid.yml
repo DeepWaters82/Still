@@ -1,0 +1,80 @@
+# Construit le dépôt F-Droid de Still à partir des APK des Releases GitHub
+# et le publie sur https://deepwaters82.github.io/Still/repo
+name: Dépôt F-Droid
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer fdroidserver
+        run: pip install fdroidserver
+
+      - name: Récupérer les APK des 3 dernières versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p fdroid/repo
+          gh release list --exclude-drafts --exclude-pre-releases --limit 3 --json tagName -q '.[].tagName' |
+            while read -r tag; do gh release download "$tag" --pattern '*.apk' --dir fdroid/repo; done
+          ls -l fdroid/repo
+
+      - name: Fiches (fastlane)
+        run: |
+          mkdir -p fdroid/metadata/io.github.deepwaters82.still
+          cp -r fastlane/metadata/android/. fdroid/metadata/io.github.deepwaters82.still/
+
+      - name: Construire et signer l'index
+        working-directory: fdroid
+        env:
+          FDROID_KEYSTORE: ${{ secrets.FDROID_KEYSTORE }}
+          FDROID_KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+        run: |
+          umask 077
+          echo "$FDROID_KEYSTORE" | base64 -d > keystore.p12
+          chmod 600 config.yml
+          fdroid update --pretty --use-date-from-apk
+          rm -f keystore.p12
+
+      - name: Préparer le site
+        run: |
+          mkdir -p site
+          cp -r fdroid/repo site/repo
+          cat > site/index.html <<'HTML'
+          <!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Still — dépôt F-Droid</title>
+          <meta http-equiv="refresh" content="0; url=https://github.com/DeepWaters82/Still#installation">
+          <p>Dépôt F-Droid de Still : <a href="https://github.com/DeepWaters82/Still#installation">mode d'emploi</a>.</p></html>
+          HTML
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

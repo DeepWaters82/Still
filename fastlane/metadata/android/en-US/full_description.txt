@@ -1,0 +1,14 @@
+<p>Still turns your phone into a calm bedside or desk display while it charges, in the spirit of iOS StandBy. Put the phone on its side on a charger (wired or wireless) and it shows:</p>
+<ul>
+<li>a <b>clock</b>, digital (thin or bold) or analog;</li>
+<li>the <b>battery</b>, with the time left until fully charged (One UI, Nothing OS, horizontal or vertical style);</li>
+<li>your <b>photos</b> from the albums you choose, with a slow zoom and cross-fade;</li>
+<li><b>notifications</b> that arrive gently and gather in a small pile, or stay listed beside the clock;</li>
+<li>incoming <b>calls</b> in a pill at the top, and missed calls when you come back;</li>
+<li>a <b>player</b> for the music or video playing, tinted from the cover art, with a seekable progress bar (Still or Android style).</li>
+</ul>
+<p>Swipe sideways between <b>pages</b>: photos, clock and widgets, full-screen player, big clock, and calendar (today's events).</p>
+<p>At night (10 pm – 7 am) the screen can go dim red or fully black. Optional Material You colors on a pure black background. Do Not Disturb hides other apps' banners while Still is showing; calls and alarms still ring.</p>
+<p>Light and sober: no Internet permission, no tracking, no library, about 250 KB. Slow animations run at 12–30 frames per second to save battery.</p>
+<p><b>The interface is in French only.</b> Android 10 or later.</p>
+<p>Setup: open Still, then Screen saver › Open, choose Still and "While charging", and allow Photos, Notifications and (optionally) Calendar. If notification access is greyed out: App info › ⋮ › Allow restricted settings.</p>

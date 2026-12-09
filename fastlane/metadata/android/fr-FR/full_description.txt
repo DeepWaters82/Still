@@ -1,0 +1,14 @@
+<p>Still transforme le téléphone en écran calme sur la table de nuit ou le bureau pendant la charge, dans l'esprit du mode StandBy d'iOS. Posé de côté sur son chargeur (filaire ou sans fil), il affiche :</p>
+<ul>
+<li>une <b>horloge</b> numérique (fine ou épaisse) ou analogique ;</li>
+<li>la <b>batterie</b>, avec le temps restant avant la charge complète (style One UI, Nothing OS, horizontal ou vertical) ;</li>
+<li>vos <b>photos</b>, des albums que vous choisissez, avec un zoom lent et un fondu enchaîné ;</li>
+<li>les <b>notifications</b>, qui arrivent en douceur et rejoignent une petite pile, ou restent en liste à côté de l'heure ;</li>
+<li>les <b>appels</b> entrants dans une pilule en haut, et les appels manqués au retour ;</li>
+<li>un <b>lecteur</b> pour la musique ou la vidéo en cours, coloré d'après la pochette, avec une barre de progression touchable (style Still ou Android).</li>
+</ul>
+<p>Balayez de côté pour changer de <b>page</b> : photos, horloge et widgets, lecteur plein écran, grande horloge et agenda (les rendez-vous du jour).</p>
+<p>La nuit (22 h – 7 h), l'écran peut passer en rouge sombre ou s'éteindre. Couleurs Material You en option, sur fond noir pur. Le mode Ne pas déranger masque les bandeaux des autres applis pendant l'affichage ; appels et réveils sonnent toujours.</p>
+<p>Léger et sobre : aucune autorisation Internet, aucun pistage, aucune bibliothèque, environ 250 Ko. Les animations lentes tournent à 12–30 images par seconde pour ménager la batterie.</p>
+<p>Android 10 ou plus récent.</p>
+<p>Mise en route : ouvrez Still, puis Économiseur d'écran › Ouvrir, choisissez Still et « Pendant la charge », et autorisez Photos, Notifications et (si vous voulez) Agenda. Si l'accès aux notifications est grisé : Infos sur l'appli › ⋮ › Autoriser les paramètres restreints.</p>

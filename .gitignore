@@ -8,3 +8,11 @@ local.properties
 *.keystore
 .idea
 *.iml
+
+# Dépôt F-Droid : clé et fichiers construits par l action
+/fdroid/repo
+/fdroid/archive
+/fdroid/tmp
+/fdroid/keystore.p12
+*.p12
+/site

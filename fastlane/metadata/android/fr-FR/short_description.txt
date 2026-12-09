@@ -1,0 +1,1 @@
+Un mode veille façon StandBy pendant la charge : heure, photos, musique, notifs

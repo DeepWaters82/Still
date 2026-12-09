@@ -1,0 +1,1 @@
+First public release: signed with Still's own key. Seekable progress bar, Android-style player, cleaner entry and exit (no visible rotation).
