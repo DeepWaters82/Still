@@ -30,7 +30,11 @@ La nuit (22 h – 7 h) : normal, rouge sombre, ou écran éteint (touchez-le pou
 
 ## Installation
 
-1. Télécharger le dernier APK dans les [Releases](https://github.com/DeepWaters82/Still/releases), ou suivre le dépôt avec [Obtainium](https://github.com/ImranR98/Obtainium) (adresse : `https://github.com/DeepWaters82/Still`) pour recevoir les mises à jour.
+1. Installer Still d'une de ces façons :
+   - **F-Droid** (mises à jour automatiques) : dans F-Droid, Réglages › Dépôts › **+**, puis coller l'adresse ci-dessous (ou l'ouvrir sur le téléphone), et chercher Still :
+     `https://deepwaters82.github.io/Still/repo?fingerprint=BA48D774196C0C67E27DDC17EAAD0447BCB0E9DF7DEE97B56AC3B19058BA8ED1`
+   - **Obtainium** : ajouter `https://github.com/DeepWaters82/Still` ;
+   - ou télécharger le dernier APK dans les [Releases](https://github.com/DeepWaters82/Still/releases).
 2. Ouvrir Still, puis **Économiseur d'écran › Ouvrir** : choisir **Still** et **Pendant la charge**.
 3. Autoriser **Photos**, **Notifications et lecteur** et, pour la page agenda, **Agenda** (lecture seule). Si l'accès aux notifications est grisé (appli installée hors Play Store) : Infos sur l'appli › ⋮ › **Autoriser les paramètres restreints**, puis recommencer.
 
