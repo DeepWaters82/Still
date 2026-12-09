@@ -7,7 +7,6 @@ repo_description: >-
   Same APKs as https://github.com/DeepWaters82/Still/releases
 repo_icon: icon.png
 archive_older: 0
-sdk_path: {env: ANDROID_HOME}
 keystore: keystore.p12
 repo_keyalias: fdroid
 keystorepass: {env: FDROID_KEYSTORE_PASS}
