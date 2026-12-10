@@ -10,7 +10,7 @@ Posé de côté sur son chargeur (filaire ou sans fil), le téléphone affiche :
 - la **batterie** (« Pilule » comme dans la barre d'état de One UI, « Nothing » comme celle de Nothing OS, horizontale ou verticale), avec le temps restant avant la charge complète ;
 - vos **photos**, des albums que vous choisissez, de 5 à 20 secondes chacune (12 par défaut) ; touchez l'horloge pour laisser toute la place à la photo, avec juste l'heure et une petite pile discrète en bas ;
 - les **notifications**, qui arrivent en douceur puis rejoignent une petite pile ; touchez-en une pour la lire en entier, encore une fois pour la ranger ; balayez-la de côté pour passer à la suivante. Les bandeaux des autres applis ne passent plus par-dessus (mode Ne pas déranger « Still », le temps de l'affichage : appels et réveils sonnent toujours) ;
-- un **lecteur** pour la musique ou la vidéo en cours, coloré d'après la pochette, avec le temps écoulé et la durée ; touchez la barre de progression pour vous déplacer dans le morceau. Touchez la carte pour la masquer, la moitié droite de l'écran pour la ramener. Style **Still** ou **Android** (comme le lecteur des Réglages rapides : pochette en fond, barre ondulée) ;
+- un **lecteur** pour la musique ou la vidéo en cours, coloré d'après la pochette, avec le temps écoulé et la durée ; touchez la barre de progression pour vous déplacer dans le morceau. Touchez la carte pour la masquer, la moitié droite de l'écran pour la ramener. Style **Still**, **Android** (comme le lecteur des Réglages rapides : pochette en fond, barre ondulée) ou **One UI** (comme le volet des Galaxy : pochette assombrie, curseur rond bleu, boutons ronds) ;
 - une **liste des notifications** : touchez deux fois une notification ou la pile, la liste reste affichée à côté de l'heure ;
 - les **appels** : une pilule en haut de l'écran pour répondre ou refuser, et les appels manqués au retour.
 
@@ -27,6 +27,8 @@ Option **Material You** : couleurs tirées du fond d'écran (Android 12+), sur f
 La nuit (22 h – 7 h) : normal, rouge sombre, ou écran éteint (touchez-le pour voir l'heure quelques secondes). Touchez deux fois l'écran pour quitter.
 
 **Sobre** : le zoom des photos, leur fondu et les petites animations tournent à 12–30 images par seconde au lieu des 120 de l'écran (aucune différence à l'œil à cette lenteur). Sur un Galaxy S23, environ 4 fois moins d'images dessinées et 3 fois moins de calcul qu'en 0.3.0.
+
+**Activer Still** : une seconde icône ouvre Still tout de suite, sans attendre la charge, même par-dessus l'écran de verrouillage. Sur un Galaxy, elle peut servir de raccourci de l'écran de verrouillage (Paramètres › Écran de verrouillage › Raccourcis). Les autres téléphones (Pixel, Nothing…) n'acceptent pas d'appli dans ces raccourcis.
 
 **Albums de personnes Samsung** : la Galerie ne les partage avec aucune autre appli. Sélectionnez les photos dans la Galerie, puis **Partager › Album Still** : elles forment un album Still à cocher dans les réglages.
 
