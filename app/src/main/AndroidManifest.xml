@@ -44,6 +44,22 @@
             android:exported="false"
             android:theme="@style/Theme.Still.Night" />
 
+        <!-- Seconde entrée du lanceur : Still tout de suite (comme le bouton Activer). -->
+        <activity
+            android:name=".LiveActivity"
+            android:label="@string/live_name"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:showWhenLocked="true"
+            android:taskAffinity="io.github.deepwaters82.still.live"
+            android:theme="@style/Theme.Still.Night">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <!-- Galerie › Partager › Still : crée un album Still (ex. album de personnes Samsung). -->
         <activity
             android:name=".ShareActivity"

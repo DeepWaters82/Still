@@ -109,6 +109,13 @@ class MediaCard(context: Context) : LinearLayout(context) {
   private val progress = MediaProgress(context)
   private val elapsed = timeText(Gravity.START)
   private val total = timeText(Gravity.END)
+  /** Style One UI : nom de l'appli en haut à gauche, puis « Titre • Artiste » centré derrière son icône. */
+  private val source = line(14f, 0xD9FFFFFF.toInt(), Fonts.medium)
+  private val dot = line(17f, Palette.TEXT, Fonts.medium).apply { text = "  •  " }
+  private val centerRow = LinearLayout(context).apply {
+    orientation = HORIZONTAL
+    gravity = Gravity.CENTER
+  }
   /** Temps écoulé et durée, sous la barre : visibles quand le lecteur est agrandi. */
   private val times = LinearLayout(context).apply {
     orientation = HORIZONTAL
@@ -243,12 +250,23 @@ class MediaCard(context: Context) : LinearLayout(context) {
       tintTo(artTint)
     }
 
+  /**
+   * Style « One UI » (0.7.5, `Prefs.mediaStyle`) : comme le lecteur du volet des Galaxy (One UI 9,
+   * relevé sur le S23) : pochette assombrie en fond, nom de l'appli en haut, « Titre • Artiste »
+   * centré sur une ligne, barre fine à curseur rond bleu, boutons ronds translucides.
+   */
+  var oneui = false
+    set(v) {
+      if (field == v) return
+      field = v
+      arrange()
+      tintTo(artTint)
+    }
+
   init {
     orientation = VERTICAL
-    texts.addView(title)
-    texts.addView(artist)
     // Les boutons s'enfoncent puis rebondissent (échelle > 1) : rien ne doit les rogner.
-    for (g in listOf(this, row, controls, bottomRow)) { g.clipChildren = false; g.clipToPadding = false }
+    for (g in listOf(this, row, controls, bottomRow, centerRow)) { g.clipChildren = false; g.clipToPadding = false }
     arrange()
     // Un toucher sur la carte la masque ; un toucher à droite de l'écran la ramène (StillScene.onTap).
     setOnClickListener { dismissed = true }
@@ -273,8 +291,58 @@ class MediaCard(context: Context) : LinearLayout(context) {
     row.removeAllViews()
     controls.removeAllViews()
     bottomRow.removeAllViews()
-    progress.stock = stock
-    if (stock) arrangeStock() else arrangeStill()
+    centerRow.removeAllViews()
+    texts.removeAllViews()
+    // One UI : titre et artiste sur une seule ligne, séparés d'un point ; sinon l'un sous l'autre.
+    if (oneui) {
+      texts.orientation = HORIZONTAL
+      texts.addView(title, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+      texts.addView(dot, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+      texts.addView(artist, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+    } else {
+      texts.orientation = VERTICAL
+      texts.addView(title, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+      texts.addView(artist, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+    }
+    artist.setTextColor(if (oneui) Palette.TEXT else Palette.TEXT_2)
+    artist.typeface = if (oneui) Fonts.medium else Fonts.regular
+    progress.stock = stock && !oneui
+    progress.oneui = oneui
+    when {
+      oneui -> arrangeOneUi()
+      stock -> arrangeStock()
+      else -> arrangeStill()
+    }
+  }
+
+  /** Style One UI : une seule disposition, la version basse sans le nom de l'appli. */
+  private fun arrangeOneUi() {
+    background = cover
+    cover.flat = true
+    outlineProvider = object : ViewOutlineProvider() {
+      override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, dp(28f))
+    }
+    clipToOutline = false
+    setPadding(dpi(20), dpi(if (low) 14 else 16), dpi(20), dpi(10))
+    val size = if (tall && !low) 18f else 16f
+    title.maxLines = 1
+    title.textSize = size
+    artist.textSize = size
+    dot.textSize = size
+    if (!low) addView(source, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+    centerRow.addView(appIcon, LayoutParams(dpi(18), dpi(18)).apply { marginEnd = dpi(8) })
+    centerRow.addView(texts, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+    addView(centerRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dpi(if (low) 2 else 12) })
+    addView(progress, LayoutParams(LayoutParams.MATCH_PARENT, dpi(24)).apply { topMargin = dpi(8); marginStart = -dpi(4); marginEnd = -dpi(4) })
+    addView(times, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = -dpi(2) })
+    // Petites icônes dans de grands disques, comme One UI.
+    styleRoundButton(prev, 16, 48)
+    styleRoundButton(play, 18, 48)
+    styleRoundButton(next, 16, 48)
+    controls.addView(prev, LayoutParams(dpi(48), dpi(48)))
+    controls.addView(play, LayoutParams(dpi(48), dpi(48)).apply { marginStart = dpi(22); marginEnd = dpi(22) })
+    controls.addView(next, LayoutParams(dpi(48), dpi(48)))
+    addView(controls, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dpi(6) })
   }
 
   private fun arrangeStill() {
@@ -344,6 +412,7 @@ class MediaCard(context: Context) : LinearLayout(context) {
 
   private fun arrangeStock() {
     background = cover
+    cover.flat = false
     // Coins arrondis : la pochette est rognée par le contour de la carte.
     outlineProvider = object : ViewOutlineProvider() {
       override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, dp(28f))
@@ -450,6 +519,7 @@ class MediaCard(context: Context) : LinearLayout(context) {
       handler.removeCallbacks(artFallback)
       setTexts(t, who, animate = !first && shown)
       appIcon.setImageDrawable(runCatching { context.packageManager.getApplicationIcon(c.packageName) }.getOrNull())
+      source.text = appLabel(c.packageName)
       // Beaucoup de lecteurs envoient le titre avant la pochette : l'ancienne reste en place un instant.
       if (bmp == null) handler.postDelayed(artFallback, if (art.drawable == null) 0 else 1400)
     }
@@ -529,7 +599,7 @@ class MediaCard(context: Context) : LinearLayout(context) {
 
   private fun tintTo(t: ArtTint?) {
     val base = if (overPhoto) Palette.DARK else Palette.GLASS
-    val to = if (stock) ArtTint(t?.bottom ?: STOCK_BG, t?.bottom ?: STOCK_BG, t?.accent ?: stockAccent(context))
+    val to = if (stock || oneui) ArtTint(t?.bottom ?: STOCK_BG, t?.bottom ?: STOCK_BG, t?.accent ?: stockAccent(context))
       else t ?: ArtTint(base, base, 0xCCFFFFFF.toInt())
     tintAnim?.cancel()
     from = current
@@ -544,7 +614,10 @@ class MediaCard(context: Context) : LinearLayout(context) {
           ev.evaluate(f, from.bottom, to.bottom) as Int,
           ev.evaluate(f, from.accent, to.accent) as Int,
         )
-        if (stock) {
+        if (oneui) {
+          cover.shade = current.bottom
+          progress.fillColor = ONEUI_BLUE
+        } else if (stock) {
           cover.shade = current.bottom
           playFill.setColor(current.accent)
           progress.fillColor = 0xF2FFFFFF.toInt()
@@ -567,6 +640,8 @@ class MediaCard(context: Context) : LinearLayout(context) {
   companion object {
     /** Style « Android » sans pochette : fond gris sombre. */
     const val STOCK_BG = 0xFF2B2D31.toInt()
+    /** Style « One UI » : bleu du curseur de la barre (relevé sur le volet du S23). */
+    const val ONEUI_BLUE = 0xFF3D95FF.toInt()
   }
 }
 
@@ -585,6 +660,9 @@ class CoverDrawable : Drawable() {
   var mix = 1f
     set(v) { field = v.coerceIn(0f, 1f); if (field >= 1f) old = null; invalidateSelf() }
   var shade = MediaCard.STOCK_BG
+    set(v) { if (field != v) { field = v; shader = null; invalidateSelf() } }
+  /** Style One UI : voile noir uniforme (un peu plus dense en bas) au lieu du dégradé de couleur. */
+  var flat = false
     set(v) { if (field != v) { field = v; shader = null; invalidateSelf() } }
   private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
   private val veil = Paint()
@@ -629,7 +707,11 @@ class CoverDrawable : Drawable() {
     if (art == null && old == null) return
     if (shader == null) {
       val s = shade and 0x00FFFFFF
-      shader = android.graphics.LinearGradient(
+      shader = if (flat) android.graphics.LinearGradient(
+        0f, r.top.toFloat(), 0f, r.bottom.toFloat(),
+        intArrayOf(0x8C000000.toInt(), 0x80000000.toInt(), 0xB3000000.toInt()), null,
+        android.graphics.Shader.TileMode.CLAMP,
+      ) else android.graphics.LinearGradient(
         r.left.toFloat(), 0f, r.right.toFloat(), 0f,
         intArrayOf(s or (0xEB shl 24), s or (0xB3 shl 24), s or (0x8C shl 24)), null,
         android.graphics.Shader.TileMode.CLAMP,
@@ -666,6 +748,22 @@ fun styleMediaButton(v: ImageView, iconDp: Int, boxDp: Int, fill: GradientDrawab
       android.content.res.ColorStateList.valueOf(0x33000000), fill, null,
     )
   }
+}
+
+/**
+ * Bouton rond translucide du style One UI : disque blanc à 16 % (de [circleDp], centré dans
+ * [boxDp]), icône blanche.
+ */
+fun styleRoundButton(v: ImageView, iconDp: Int, boxDp: Int, circleDp: Int = boxDp) {
+  val ctx = v.context
+  val pad = ctx.dpi((boxDp - iconDp) / 2)
+  v.setPadding(pad, pad, pad, pad)
+  v.imageTintList = null
+  val oval = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x29FFFFFF) }
+  v.background = android.graphics.drawable.RippleDrawable(
+    android.content.res.ColorStateList.valueOf(0x33FFFFFF),
+    android.graphics.drawable.InsetDrawable(oval, ctx.dpi((boxDp - circleDp) / 2)), null,
+  )
 }
 
 /** Couleurs tirées d'une pochette : dégradé de fond et remplissage de la progression. */
@@ -781,6 +879,9 @@ class MediaProgress(context: Context) : View(context) {
   /** Style « Android » : trait ondulé jusqu'à la position, plat après, curseur en bâtonnet. */
   var stock = false
     set(v) { if (field != v) { field = v; invalidate() } }
+  /** Style « One UI » : trait fin, curseur rond (plus gros pendant le glissement). */
+  var oneui = false
+    set(v) { if (field != v) { field = v; invalidate() } }
   /** Amplitude de l'onde (0 = plat, en pause). Immobile : pas de redessin continu. */
   private var wave = 1f
   private var waveAnim: ValueAnimator? = null
@@ -824,7 +925,7 @@ class MediaProgress(context: Context) : View(context) {
       android.view.MotionEvent.ACTION_DOWN -> {
         drag = f
         animate().cancel()
-        if (!stock) animate().scaleY(2.2f).setStartDelay(0).setDuration(180).setInterpolator(Motion.standard).start()
+        if (!stock && !oneui) animate().scaleY(2.2f).setStartDelay(0).setDuration(180).setInterpolator(Motion.standard).start()
         onScrub?.invoke(f)
         invalidate()
       }
@@ -850,6 +951,8 @@ class MediaProgress(context: Context) : View(context) {
     set(v) { fill.color = v; invalidate() }
 
   override fun onDraw(canvas: Canvas) {
+    track.color = if (oneui) 0x59FFFFFF else 0x33FFFFFF
+    if (oneui) { drawOneUi(canvas); return }
     if (stock) { drawStock(canvas); return }
     val y = height / 2f
     val r = height / 2f
@@ -858,6 +961,23 @@ class MediaProgress(context: Context) : View(context) {
     canvas.drawLine(r, y, width - r, y, track)
     val f = drag ?: fraction
     if (f > 0f) canvas.drawLine(r, y, r + (width - 2 * r) * f, y, fill)
+  }
+
+  private fun drawOneUi(canvas: Canvas) {
+    val cy = height / 2f
+    // Bouts du trait = ceux du toucher (seekTouch), à une demi-hauteur des bords.
+    val left = height / 2f
+    val right = width - height / 2f
+    val x = left + (right - left) * (drag ?: fraction)
+    track.strokeWidth = dp(4f)
+    fill.strokeWidth = dp(4f)
+    canvas.drawLine(left, cy, right, cy, track)
+    if (x > left) canvas.drawLine(left, cy, x, cy, fill)
+    val r = if (drag != null) dp(10f) else dp(8f)
+    thumbPaint.color = (fill.color and 0x00FFFFFF) or (0x40 shl 24)
+    canvas.drawCircle(x, cy, r + dp(3f), thumbPaint)
+    thumbPaint.color = fill.color
+    canvas.drawCircle(x, cy, r, thumbPaint)
   }
 
   private fun drawStock(canvas: Canvas) {

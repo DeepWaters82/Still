@@ -250,14 +250,18 @@ class SettingsActivity : Activity() {
       ) { prefs.showCalls = it })
       addView(toggle(
         "Masquer les bandeaux",
-        "Les autres applis ne passent plus par-dessus Still (mode Ne pas déranger « Still », le temps de l'affichage). " +
-          "Appels et réveils sonnent toujours ; les autres notifications arrivent en silence, dans Still.",
+        "Les autres applis ne passent plus par-dessus Still : Still met le mode Ne pas déranger « Still » le temps de l'affichage, " +
+          "aussi avec Activer (son icône apparaît dans la barre d'état), et le retire en sortant. " +
+          "Appels et réveils sonnent toujours ; les autres notifications arrivent sans son ni vibration, dans Still. " +
+          "Décochez pour garder les sons et les bandeaux.",
         prefs.hideBanners,
       ) { prefs.hideBanners = it; if (!it) Quiet.remove(this@SettingsActivity) })
       addView(toggle("Lecteur", "Musique ou vidéo en cours. Un toucher sur le lecteur le masque, un toucher à droite de l'écran le ramène", prefs.showMedia) { prefs.showMedia = it })
       addView(sub("Style du lecteur"))
-      addView(choices(listOf("Still", "Android"), if (prefs.mediaStock) 1 else 0) { prefs.mediaStock = it == 1 })
-      addView(note("Android : comme le lecteur des Réglages rapides, pochette en fond, bouton lecture coloré et barre ondulée. Vaut aussi pour la page Lecteur."))
+      addView(choices(listOf("Still", "Android", "One UI"), prefs.mediaStyle) { prefs.mediaStyle = it })
+      addView(note("Android : comme le lecteur des Réglages rapides, pochette en fond, bouton lecture coloré et barre ondulée. " +
+        "One UI : comme celui du volet des Galaxy, pochette assombrie en fond, titre et artiste sur une ligne, curseur rond bleu et boutons ronds. " +
+        "Vaut aussi pour la page Lecteur."))
       addView(toggle("Photos", "Diaporama des albums choisis", prefs.showPhotos) { prefs.showPhotos = it })
       addView(toggle("Photo en plein écran", "L'heure par-dessus la photo, au lieu de côte à côte", prefs.fullBleed) { prefs.fullBleed = it })
       val you = Build.VERSION.SDK_INT >= 31

@@ -1,0 +1,1 @@
+Nouveau style de lecteur One UI (comme le volet des Galaxy). Nouvelle entrée « Activer Still » : ouvre Still tout de suite, même sur l'écran de verrouillage (raccourci possible chez Samsung). Les réglages expliquent le mode Ne pas déranger.

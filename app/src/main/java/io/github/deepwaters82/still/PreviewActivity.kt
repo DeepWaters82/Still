@@ -15,9 +15,9 @@ import android.window.OnBackInvokedDispatcher
  * « Activer ») : Still comme s'il était lancé par le système, même débranché — par-dessus
  * l'écran de verrouillage, luminosité basse la nuit.
  */
-class PreviewActivity : Activity() {
+open class PreviewActivity : Activity() {
   private lateinit var scene: StillScene
-  private val live by lazy { intent.getBooleanExtra(EXTRA_LIVE, false) }
+  private val live by lazy { intent.getBooleanExtra(EXTRA_LIVE, false) || this is LiveActivity }
 
   companion object {
     const val EXTRA_LIVE = "live"
@@ -77,3 +77,10 @@ class PreviewActivity : Activity() {
 
   private fun leave() = scene.exit { finish() }
 }
+
+/**
+ * Seconde entrée du lanceur, « Activer Still » (0.7.5) : ouvre directement Still comme le bouton
+ * Activer. Choisissable en raccourci de l'écran de verrouillage chez Samsung ; s'affiche par-dessus
+ * l'écran de verrouillage (`showWhenLocked`). Tâche à part, hors des applis récentes.
+ */
+class LiveActivity : PreviewActivity()

@@ -199,7 +199,9 @@ class StillScene(
     userPage = null
     if (prefs.pages && calendarWanted()) calendar.start()
     // Lecteur branché avant le choix de la page, pour que la page Lecteur puisse être reprise.
+    media.oneui = prefs.mediaOneUi
     media.stock = prefs.mediaStock
+    mediaPage.oneui = prefs.mediaOneUi
     mediaPage.stock = prefs.mediaStock
     if (prefs.showMedia) mediaWatcher.start()
     tick()

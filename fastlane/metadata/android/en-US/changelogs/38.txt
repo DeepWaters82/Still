@@ -1,0 +1,1 @@
+New One UI player style (like the Galaxy quick panel). New "Activer Still" launcher entry: opens Still at once, even over the lock screen (can be a Samsung lock screen shortcut). Settings explain the Do Not Disturb mode used to hide banners.

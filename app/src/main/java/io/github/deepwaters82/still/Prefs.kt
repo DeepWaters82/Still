@@ -68,10 +68,20 @@ class Prefs(context: Context) {
     get() = bool("media", true)
     set(v) = put("media", v)
 
-  /** Lecteur (carte et page) dans le style d'Android plutôt que celui de Still. */
-  var mediaStock: Boolean
-    get() = bool("mediaStock", false)
-    set(v) = put("mediaStock", v)
+  /**
+   * Style du lecteur (carte et page) : [MEDIA_STILL], [MEDIA_ANDROID] ou [MEDIA_ONEUI] (0.7.5).
+   * Avant la 0.7.5 : le booléen « mediaStock » (style Android ou non), repris s'il est seul.
+   */
+  var mediaStyle: Int
+    get() = if (p.contains("mediaStyle")) p.getInt("mediaStyle", MEDIA_STILL)
+    else if (bool("mediaStock", false)) MEDIA_ANDROID else MEDIA_STILL
+    set(v) = p.edit().putInt("mediaStyle", v).apply()
+
+  /** Lecteur dans le style d'Android (Réglages rapides d'Android 13+). */
+  val mediaStock: Boolean get() = mediaStyle == MEDIA_ANDROID
+
+  /** Lecteur dans le style de One UI (volet de Samsung). */
+  val mediaOneUi: Boolean get() = mediaStyle == MEDIA_ONEUI
 
   /** Couleurs tirées du thème du système (Android 12+). */
   var materialYou: Boolean
@@ -202,6 +212,9 @@ class Prefs(context: Context) {
     const val NIGHT_NONE = 0
     const val NIGHT_RED = 1
     const val NIGHT_OFF = 2
+    const val MEDIA_STILL = 0
+    const val MEDIA_ANDROID = 1
+    const val MEDIA_ONEUI = 2
     const val LAUNCH_LANDSCAPE = 0
     const val LAUNCH_ANY = 1
     const val POWER_ANY = 0

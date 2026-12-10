@@ -71,12 +71,37 @@ class MediaPage(context: Context) : ViewGroup(context) {
     set(v) {
       if (field == v) return
       field = v
-      progress.stock = v
-      styleMediaButton(play, if (v) 46 else 58, 100, if (v) playFill else null)
-      progress.fillColor = if (v) 0xF2FFFFFF.toInt() else fillTarget
-      side.tag = null
-      requestLayout()
+      restyle()
     }
+
+  /** Style « One UI » (0.7.5) : barre fine à curseur rond bleu, boutons dans des disques translucides. */
+  var oneui = false
+    set(v) {
+      if (field == v) return
+      field = v
+      restyle()
+    }
+
+  private fun restyle() {
+    progress.stock = stock && !oneui
+    progress.oneui = oneui
+    if (oneui) {
+      styleRoundButton(prev, 26, 100, 84)
+      styleRoundButton(play, 28, 100, 84)
+      styleRoundButton(next, 26, 100, 84)
+    } else {
+      styleMediaButton(prev, 42, 100, null)
+      styleMediaButton(next, 42, 100, null)
+      styleMediaButton(play, if (stock) 46 else 58, 100, if (stock) playFill else null)
+    }
+    progress.fillColor = when {
+      oneui -> MediaCard.ONEUI_BLUE
+      stock -> 0xF2FFFFFF.toInt()
+      else -> fillTarget
+    }
+    side.tag = null
+    requestLayout()
+  }
   private var fillTarget = 0xE6FFFFFF.toInt()
   /** Textes, progression et commandes. */
   private val side = LinearLayout(context).apply {
@@ -255,7 +280,11 @@ class MediaPage(context: Context) : ViewGroup(context) {
   private fun tintTo(t: ArtTint?) {
     val toGlow = t?.let { (it.top and 0x00FFFFFF) or (0x40 shl 24) } ?: 0x14FFFFFF
     fillTarget = t?.accent ?: 0xE6FFFFFF.toInt()
-    val toFill = if (stock) 0xF2FFFFFF.toInt() else fillTarget
+    val toFill = when {
+      oneui -> MediaCard.ONEUI_BLUE
+      stock -> 0xF2FFFFFF.toInt()
+      else -> fillTarget
+    }
     val fromAccent = accent
     val toAccent = t?.accent ?: stockAccent(context)
     val fromGlow = glowColor
@@ -325,7 +354,7 @@ class MediaPage(context: Context) : ViewGroup(context) {
       LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, h).apply { topMargin = top }
     title.layoutParams = lp(0)
     artist.layoutParams = lp(dpi(4))
-    progress.layoutParams = if (stock) lp(dpi(if (land) 22 else 16), dpi(32)) else lp(dpi(if (land) 30 else 24), dpi(6))
+    progress.layoutParams = if (stock || oneui) lp(dpi(if (land) 22 else 16), dpi(32)) else lp(dpi(if (land) 30 else 24), dpi(6))
     times.layoutParams = lp(dpi(8))
     controls.layoutParams = lp(dpi(if (land) 14 else 10))
   }
