@@ -1,0 +1,1 @@
+Lecteur One UI : boutons ronds plus discrets, barre aux couleurs de la pochette (blanche sans pochette), sans le nom de l'appli. Sur un Galaxy, le raccourci Still de l'écran de verrouillage ouvre Still directement après le déverrouillage.

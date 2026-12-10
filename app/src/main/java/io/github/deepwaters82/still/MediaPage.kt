@@ -74,7 +74,7 @@ class MediaPage(context: Context) : ViewGroup(context) {
       restyle()
     }
 
-  /** Style « One UI » (0.7.5) : barre fine à curseur rond bleu, boutons dans des disques translucides. */
+  /** Style « One UI » (0.7.5) : barre fine à curseur rond (couleur de la pochette), boutons dans des disques discrets. */
   var oneui = false
     set(v) {
       if (field == v) return
@@ -86,17 +86,16 @@ class MediaPage(context: Context) : ViewGroup(context) {
     progress.stock = stock && !oneui
     progress.oneui = oneui
     if (oneui) {
-      styleRoundButton(prev, 26, 100, 84)
-      styleRoundButton(play, 28, 100, 84)
-      styleRoundButton(next, 26, 100, 84)
+      styleRoundButton(prev, 30, 100, 72)
+      styleRoundButton(play, 34, 100, 72)
+      styleRoundButton(next, 30, 100, 72)
     } else {
       styleMediaButton(prev, 42, 100, null)
       styleMediaButton(next, 42, 100, null)
       styleMediaButton(play, if (stock) 46 else 58, 100, if (stock) playFill else null)
     }
     progress.fillColor = when {
-      oneui -> MediaCard.ONEUI_BLUE
-      stock -> 0xF2FFFFFF.toInt()
+      stock && !oneui -> 0xF2FFFFFF.toInt()
       else -> fillTarget
     }
     side.tag = null
@@ -281,8 +280,7 @@ class MediaPage(context: Context) : ViewGroup(context) {
     val toGlow = t?.let { (it.top and 0x00FFFFFF) or (0x40 shl 24) } ?: 0x14FFFFFF
     fillTarget = t?.accent ?: 0xE6FFFFFF.toInt()
     val toFill = when {
-      oneui -> MediaCard.ONEUI_BLUE
-      stock -> 0xF2FFFFFF.toInt()
+      stock && !oneui -> 0xF2FFFFFF.toInt()
       else -> fillTarget
     }
     val fromAccent = accent

@@ -50,6 +50,20 @@ class SettingsActivity : Activity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    // Lancée depuis l'écran verrouillé (raccourci de l'écran de verrouillage chez Samsung, qui ne
+    // propose qu'une entrée par appli ; One UI ajoute alors `fromLockscreen=true`, relevé sur le
+    // S23 en 0.7.6) : Still s'ouvre tout de suite, comme « Activer Still ». Les réglages, eux, ne
+    // s'affichent jamais par-dessus l'écran verrouillé.
+    if (intent.getBooleanExtra("fromLockscreen", false) ||
+      getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
+    ) {
+      startActivity(Intent(this, LiveActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      finish()
+      return
+    }
+    // `showWhenLocked` du manifeste ne sert qu'au lancement depuis l'écran verrouillé : ouverts
+    // normalement, les réglages restent derrière l'écran de verrouillage quand il revient.
+    if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(false)
     prefs = Prefs(this)
     readTheme()
 
@@ -260,7 +274,7 @@ class SettingsActivity : Activity() {
       addView(sub("Style du lecteur"))
       addView(choices(listOf("Still", "Android", "One UI"), prefs.mediaStyle) { prefs.mediaStyle = it })
       addView(note("Android : comme le lecteur des Réglages rapides, pochette en fond, bouton lecture coloré et barre ondulée. " +
-        "One UI : comme celui du volet des Galaxy, pochette assombrie en fond, titre et artiste sur une ligne, curseur rond bleu et boutons ronds. " +
+        "One UI : comme celui du volet des Galaxy, pochette assombrie en fond, titre et artiste sur une ligne, curseur rond à la couleur de la pochette et boutons ronds. " +
         "Vaut aussi pour la page Lecteur."))
       addView(toggle("Photos", "Diaporama des albums choisis", prefs.showPhotos) { prefs.showPhotos = it })
       addView(toggle("Photo en plein écran", "L'heure par-dessus la photo, au lieu de côte à côte", prefs.fullBleed) { prefs.fullBleed = it })

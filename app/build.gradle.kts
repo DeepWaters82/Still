@@ -19,8 +19,8 @@ android {
     applicationId = "io.github.deepwaters82.still"
     minSdk = 29
     targetSdk = 36
-    versionCode = 38
-    versionName = "0.7.5"
+    versionCode = 39
+    versionName = "0.7.6"
   }
 
   signingConfigs {

@@ -109,8 +109,7 @@ class MediaCard(context: Context) : LinearLayout(context) {
   private val progress = MediaProgress(context)
   private val elapsed = timeText(Gravity.START)
   private val total = timeText(Gravity.END)
-  /** Style One UI : nom de l'appli en haut à gauche, puis « Titre • Artiste » centré derrière son icône. */
-  private val source = line(14f, 0xD9FFFFFF.toInt(), Fonts.medium)
+  /** Style One UI : « Titre • Artiste » centré derrière l'icône de l'appli. */
   private val dot = line(17f, Palette.TEXT, Fonts.medium).apply { text = "  •  " }
   private val centerRow = LinearLayout(context).apply {
     orientation = HORIZONTAL
@@ -252,8 +251,9 @@ class MediaCard(context: Context) : LinearLayout(context) {
 
   /**
    * Style « One UI » (0.7.5, `Prefs.mediaStyle`) : comme le lecteur du volet des Galaxy (One UI 9,
-   * relevé sur le S23) : pochette assombrie en fond, nom de l'appli en haut, « Titre • Artiste »
-   * centré sur une ligne, barre fine à curseur rond bleu, boutons ronds translucides.
+   * relevé sur le S23) : pochette assombrie en fond, « Titre • Artiste » centré sur une ligne,
+   * barre fine à curseur rond (couleur de la pochette, blanche sans pochette), boutons dans des
+   * disques discrets (0.7.6 : sans le nom de l'appli, disques plus petits et plus pâles).
    */
   var oneui = false
     set(v) {
@@ -315,7 +315,7 @@ class MediaCard(context: Context) : LinearLayout(context) {
     }
   }
 
-  /** Style One UI : une seule disposition, la version basse sans le nom de l'appli. */
+  /** Style One UI : une seule disposition, un peu plus serrée en version basse. */
   private fun arrangeOneUi() {
     background = cover
     cover.flat = true
@@ -323,22 +323,21 @@ class MediaCard(context: Context) : LinearLayout(context) {
       override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, dp(28f))
     }
     clipToOutline = false
-    setPadding(dpi(20), dpi(if (low) 14 else 16), dpi(20), dpi(10))
+    setPadding(dpi(20), dpi(if (low) 12 else 16), dpi(20), dpi(if (low) 10 else 14))
     val size = if (tall && !low) 18f else 16f
     title.maxLines = 1
     title.textSize = size
     artist.textSize = size
     dot.textSize = size
-    if (!low) addView(source, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     centerRow.addView(appIcon, LayoutParams(dpi(18), dpi(18)).apply { marginEnd = dpi(8) })
     centerRow.addView(texts, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
-    addView(centerRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dpi(if (low) 2 else 12) })
+    addView(centerRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dpi(if (low) 0 else 4) })
     addView(progress, LayoutParams(LayoutParams.MATCH_PARENT, dpi(24)).apply { topMargin = dpi(8); marginStart = -dpi(4); marginEnd = -dpi(4) })
     addView(times, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = -dpi(2) })
-    // Petites icônes dans de grands disques, comme One UI.
-    styleRoundButton(prev, 16, 48)
-    styleRoundButton(play, 18, 48)
-    styleRoundButton(next, 16, 48)
+    // Zone de toucher de 48 dp ; disque discret de 40 dp dedans.
+    styleRoundButton(prev, 18, 48, 40)
+    styleRoundButton(play, 20, 48, 40)
+    styleRoundButton(next, 18, 48, 40)
     controls.addView(prev, LayoutParams(dpi(48), dpi(48)))
     controls.addView(play, LayoutParams(dpi(48), dpi(48)).apply { marginStart = dpi(22); marginEnd = dpi(22) })
     controls.addView(next, LayoutParams(dpi(48), dpi(48)))
@@ -519,7 +518,6 @@ class MediaCard(context: Context) : LinearLayout(context) {
       handler.removeCallbacks(artFallback)
       setTexts(t, who, animate = !first && shown)
       appIcon.setImageDrawable(runCatching { context.packageManager.getApplicationIcon(c.packageName) }.getOrNull())
-      source.text = appLabel(c.packageName)
       // Beaucoup de lecteurs envoient le titre avant la pochette : l'ancienne reste en place un instant.
       if (bmp == null) handler.postDelayed(artFallback, if (art.drawable == null) 0 else 1400)
     }
@@ -599,7 +597,8 @@ class MediaCard(context: Context) : LinearLayout(context) {
 
   private fun tintTo(t: ArtTint?) {
     val base = if (overPhoto) Palette.DARK else Palette.GLASS
-    val to = if (stock || oneui) ArtTint(t?.bottom ?: STOCK_BG, t?.bottom ?: STOCK_BG, t?.accent ?: stockAccent(context))
+    val to = if (oneui) ArtTint(t?.bottom ?: STOCK_BG, t?.bottom ?: STOCK_BG, t?.accent ?: 0xF2FFFFFF.toInt())
+      else if (stock) ArtTint(t?.bottom ?: STOCK_BG, t?.bottom ?: STOCK_BG, t?.accent ?: stockAccent(context))
       else t ?: ArtTint(base, base, 0xCCFFFFFF.toInt())
     tintAnim?.cancel()
     from = current
@@ -616,7 +615,7 @@ class MediaCard(context: Context) : LinearLayout(context) {
         )
         if (oneui) {
           cover.shade = current.bottom
-          progress.fillColor = ONEUI_BLUE
+          progress.fillColor = current.accent
         } else if (stock) {
           cover.shade = current.bottom
           playFill.setColor(current.accent)
@@ -640,8 +639,6 @@ class MediaCard(context: Context) : LinearLayout(context) {
   companion object {
     /** Style « Android » sans pochette : fond gris sombre. */
     const val STOCK_BG = 0xFF2B2D31.toInt()
-    /** Style « One UI » : bleu du curseur de la barre (relevé sur le volet du S23). */
-    const val ONEUI_BLUE = 0xFF3D95FF.toInt()
   }
 }
 
@@ -751,15 +748,15 @@ fun styleMediaButton(v: ImageView, iconDp: Int, boxDp: Int, fill: GradientDrawab
 }
 
 /**
- * Bouton rond translucide du style One UI : disque blanc à 16 % (de [circleDp], centré dans
- * [boxDp]), icône blanche.
+ * Bouton rond du style One UI : disque blanc à 9 % (de [circleDp], centré dans [boxDp], qui
+ * reste la zone de toucher), icône blanche un peu adoucie.
  */
 fun styleRoundButton(v: ImageView, iconDp: Int, boxDp: Int, circleDp: Int = boxDp) {
   val ctx = v.context
   val pad = ctx.dpi((boxDp - iconDp) / 2)
   v.setPadding(pad, pad, pad, pad)
-  v.imageTintList = null
-  val oval = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x29FFFFFF) }
+  v.imageTintList = android.content.res.ColorStateList.valueOf(0xE6FFFFFF.toInt())
+  val oval = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x17FFFFFF) }
   v.background = android.graphics.drawable.RippleDrawable(
     android.content.res.ColorStateList.valueOf(0x33FFFFFF),
     android.graphics.drawable.InsetDrawable(oval, ctx.dpi((boxDp - circleDp) / 2)), null,

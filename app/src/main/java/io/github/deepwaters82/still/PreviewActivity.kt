@@ -30,6 +30,10 @@ open class PreviewActivity : Activity() {
       layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
     }
     window.limitRefreshRate()
+    // Essais (version de test seulement) : --ez debug_portrait true force le portrait.
+    if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0 &&
+      intent.getBooleanExtra("debug_portrait", false)
+    ) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     // Écran éteint puis rallumé : Still revient avant l'écran de verrouillage.
     if (live && Build.VERSION.SDK_INT >= 27) setShowWhenLocked(true)
     scene = StillScene(this, onExit = ::leave, onNight = { dim ->

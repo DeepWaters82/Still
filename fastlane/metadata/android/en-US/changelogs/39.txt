@@ -1,0 +1,1 @@
+One UI player: discreet round buttons, progress bar in the album colours (white without art), no app name. On a Galaxy, the Still lock screen shortcut now opens Still directly after unlocking.
