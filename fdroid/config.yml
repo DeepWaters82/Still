@@ -1,10 +1,11 @@
 # Dépôt F-Droid de Still, construit par .github/workflows/fdroid.yml et publié sur GitHub Pages.
 # La clé du dépôt et son mot de passe viennent des secrets du dépôt GitHub (tools/creer-cle-depot.ps1).
 repo_url: https://deepwaters82.github.io/Still/repo
-repo_name: Still
+repo_name: Still et Andromate
 repo_description: >-
-  Still, a StandBy-style screensaver for Android, signed by its author.
-  Same APKs as https://github.com/DeepWaters82/Still/releases
+  Still, a StandBy-style screensaver, and Andromate, an experimental Material You toolbox,
+  signed by their author. Same APKs as https://github.com/DeepWaters82/Still/releases
+  and https://github.com/DeepWaters82/Andromate/releases
 repo_icon: icon.png
 archive_older: 0
 keystore: keystore.p12

@@ -1,11 +1,14 @@
-# Construit le dépôt F-Droid de Still à partir des APK des Releases GitHub
-# et le publie sur https://deepwaters82.github.io/Still/repo
+# Construit le dépôt F-Droid de Still et d'Andromate à partir des APK des Releases GitHub
+# des deux dépôts, et le publie sur https://deepwaters82.github.io/Still/repo
 name: Dépôt F-Droid
 
 on:
   release:
     types: [published]
   workflow_dispatch:
+  # Chaque jour : prend aussi les nouvelles Releases d'Andromate (autre dépôt).
+  schedule:
+    - cron: "17 5 * * *"
 
 permissions:
   contents: read
@@ -36,12 +39,20 @@ jobs:
           mkdir -p fdroid/repo
           gh release list --exclude-drafts --exclude-pre-releases --limit 3 --json tagName -q '.[].tagName' |
             while read -r tag; do gh release download "$tag" --pattern '*.apk' --dir fdroid/repo; done
+          gh release list --repo DeepWaters82/Andromate --exclude-drafts --exclude-pre-releases --limit 3 --json tagName -q '.[].tagName' |
+            while read -r tag; do gh release download "$tag" --repo DeepWaters82/Andromate --pattern '*.apk' --dir fdroid/repo; done
           ls -l fdroid/repo
+
+      - uses: actions/checkout@v4
+        with:
+          repository: DeepWaters82/Andromate
+          path: andromate
 
       - name: Fiches (fastlane)
         run: |
-          mkdir -p fdroid/metadata/io.github.deepwaters82.still
+          mkdir -p fdroid/metadata/io.github.deepwaters82.still fdroid/metadata/io.github.deepwaters82.andromate
           cp -r fastlane/metadata/android/. fdroid/metadata/io.github.deepwaters82.still/
+          cp -r andromate/fastlane/metadata/android/. fdroid/metadata/io.github.deepwaters82.andromate/
 
       - name: Construire et signer l'index
         working-directory: fdroid
@@ -60,9 +71,10 @@ jobs:
           mkdir -p site
           cp -r fdroid/repo site/repo
           cat > site/index.html <<'HTML'
-          <!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Still — dépôt F-Droid</title>
+          <!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Still et Andromate — dépôt F-Droid</title>
           <meta http-equiv="refresh" content="0; url=https://github.com/DeepWaters82/Still#installation">
-          <p>Dépôt F-Droid de Still : <a href="https://github.com/DeepWaters82/Still#installation">mode d'emploi</a>.</p></html>
+          <p>Dépôt F-Droid de <a href="https://github.com/DeepWaters82/Still#installation">Still</a>
+          et d'<a href="https://github.com/DeepWaters82/Andromate#installation">Andromate</a>.</p></html>
           HTML
 
       - uses: actions/upload-pages-artifact@v3
