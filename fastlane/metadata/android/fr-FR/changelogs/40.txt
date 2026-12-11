@@ -1,0 +1,1 @@
+Le bouton Marche/Arrêt refonctionne pendant la charge (Pixel) : quand Still ne s'affiche pas, l'écran reste noir puis se met en veille. Masquer les bandeaux (Ne pas déranger) est décoché par défaut. Noir plus long à l'entrée et à la sortie. Plus de bouton Aperçu ni d'icône d'appli sur le lecteur.

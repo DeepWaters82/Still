@@ -192,7 +192,9 @@ class StillScene(
     seenLandscape = root.width > 0 && root.landscape
     if (prefs.flipMode == Prefs.FLIP_AUTO) posture.watchHinge()
     updateFlex(animate = false)
-    if (prefs.hideBanners) Quiet.on(ctx.applicationContext)
+    // Option décochée (par défaut depuis la 0.7.7) : la règle « Still » d'une version précédente
+    // disparaît des modes du système.
+    if (prefs.hideBanners) Quiet.on(ctx.applicationContext) else Quiet.remove(ctx.applicationContext)
     night = null
     photosLoaded = false
     photosEmpty = false

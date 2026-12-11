@@ -14,6 +14,11 @@ import android.media.session.PlaybackState
  */
 class TestMediaReceiver : BroadcastReceiver() {
   override fun onReceive(ctx: Context, i: Intent) {
+    // Position de départ pour l'essai : --es launch any|landscape (réglage de Still, à remettre après).
+    i.getStringExtra("launch")?.let {
+      Prefs(ctx).launchPosition = if (it == "any") Prefs.LAUNCH_ANY else Prefs.LAUNCH_LANDSCAPE
+      return
+    }
     // Style du lecteur pour l'essai : --es style still|android|oneui (réglage de Still, à remettre après).
     i.getStringExtra("style")?.let {
       Prefs(ctx).mediaStyle = when (it) { "android" -> Prefs.MEDIA_ANDROID; "oneui" -> Prefs.MEDIA_ONEUI; else -> Prefs.MEDIA_STILL }

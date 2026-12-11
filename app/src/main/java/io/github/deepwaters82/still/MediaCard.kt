@@ -96,7 +96,6 @@ class MediaCard(context: Context) : LinearLayout(context) {
   private val play = button(R.drawable.ic_play, 36)
   private val next = button(R.drawable.ic_next, 26)
   /** Style « Android » : petite icône de l'appli en haut à gauche. */
-  private val appIcon = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
   /** Style « Android » : la pochette en fond de carte, sous un voile de sa couleur. */
   private val cover = CoverDrawable().apply { radius = dp(28f) }
   private var coverAnim: ValueAnimator? = null
@@ -329,7 +328,6 @@ class MediaCard(context: Context) : LinearLayout(context) {
     title.textSize = size
     artist.textSize = size
     dot.textSize = size
-    centerRow.addView(appIcon, LayoutParams(dpi(18), dpi(18)).apply { marginEnd = dpi(8) })
     centerRow.addView(texts, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
     addView(centerRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dpi(if (low) 0 else 4) })
     addView(progress, LayoutParams(LayoutParams.MATCH_PARENT, dpi(24)).apply { topMargin = dpi(8); marginStart = -dpi(4); marginEnd = -dpi(4) })
@@ -427,13 +425,11 @@ class MediaCard(context: Context) : LinearLayout(context) {
     styleMediaButton(prev, 26, 60, null)
     styleMediaButton(next, 26, 60, null)
     styleMediaButton(play, 30, 60, playFill)
-    // Version basse : l'icône de l'appli sur la rangée du titre plutôt qu'au-dessus.
-    if (low) row.addView(appIcon, LayoutParams(dpi(24), dpi(24)).apply { marginEnd = dpi(12) })
-    else addView(appIcon, LayoutParams(dpi(24), dpi(24)))
+    // 0.7.7 : plus d'icône de l'appli source (demandé), le titre monte en haut de la carte.
     row.addView(texts, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dpi(12) })
     row.addView(play, LayoutParams(dpi(60), dpi(60)).apply { marginEnd = dpi(4) })
     addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-      topMargin = if (low) 0 else dpi(if (big) 14 else 8)
+      topMargin = 0
     })
     bottomRow.addView(prev, LayoutParams(dpi(60), dpi(60)))
     bottomRow.addView(progress, LayoutParams(0, dpi(28), 1f).apply { marginStart = dpi(2); marginEnd = dpi(2) })
@@ -517,7 +513,6 @@ class MediaCard(context: Context) : LinearLayout(context) {
       trackHasArt = false
       handler.removeCallbacks(artFallback)
       setTexts(t, who, animate = !first && shown)
-      appIcon.setImageDrawable(runCatching { context.packageManager.getApplicationIcon(c.packageName) }.getOrNull())
       // Beaucoup de lecteurs envoient le titre avant la pochette : l'ancienne reste en place un instant.
       if (bmp == null) handler.postDelayed(artFallback, if (art.drawable == null) 0 else 1400)
     }

@@ -28,10 +28,8 @@ class StillDream : DreamService() {
     // (animation de fermeture), puis extinction.
     val p = Prefs(this)
     prefs = p
-    if (refuseEarly(p)) {
-      refused = true
-      finish()
-    }
+    // Refus : on ne finit plus ici (0.7.7), voir [hold].
+    if (refuseEarly(p)) refused = true
   }
 
   /** Refus certain (charge qui ne convient pas, ou pas posé de côté) ; dans le doute, non. */
@@ -55,8 +53,7 @@ class StillDream : DreamService() {
 
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
-    // Fenêtre ouverte malgré le refus (selon la version d'Android) : on referme sans rien construire.
-    if (refused) { finish(); return }
+    if (refused) { hold(); return }
     // Interactif : le lecteur et les notifications se touchent ; un double toucher (ou Retour) quitte.
     isInteractive = true
     isFullscreen = true
@@ -80,6 +77,43 @@ class StillDream : DreamService() {
     // l'écran pivote pendant que tout est encore noir. Avant (0.7.0), Still apparaissait en
     // portrait (écran de verrouillage oblige) et ne pivotait qu'une à deux secondes plus tard.
     if (prefs?.launchPosition != Prefs.LAUNCH_ANY && earlySideways == true && !hasHinge) lockLandscape()
+  }
+
+  private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+
+  /**
+   * Refus (pas posé de côté, charge qui ne convient pas) : écran noir, éteint autant que la
+   * fenêtre le permet, puis fin une fois passé le délai de mise en veille du téléphone.
+   *
+   * Finir tout de suite ne marche que si l'économiseur vient de la mise en veille automatique.
+   * Sur un Pixel (Android 17), le bouton Marche/Arrêt lance l'économiseur pendant la charge ;
+   * l'utilisateur venait de se servir du téléphone, et Android traite un économiseur qui s'arrête
+   * aussitôt comme un réveil (« DREAM_FINISHED ») : l'écran se rallumait, impossible de l'éteindre.
+   * Après le délai de mise en veille, Android éteint l'écran au lieu de le rallumer. Un toucher
+   * réveille (écran de verrouillage) ; un nouvel appui sur Marche/Arrêt éteint tout de suite.
+   */
+  private fun hold() {
+    refused = true
+    scene?.let { it.stop(); scene = null }
+    // Interactif : sinon la fin d'appui sur Marche/Arrêt, reçue par la fenêtre, réveillait tout de
+    // suite (vu sur le Pixel). Un toucher réveille quand même (voir la vue noire).
+    isInteractive = true
+    isFullscreen = true
+    isScreenBright = false
+    window?.let { w ->
+      w.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.BLACK))
+      // 0 : luminosité la plus basse possible (rétroéclairage coupé là où Android le permet).
+      w.attributes = w.attributes.apply { screenBrightness = 0f }
+    }
+    setContentView(android.view.View(this).apply {
+      setBackgroundColor(android.graphics.Color.BLACK)
+      setOnTouchListener { _, e -> if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) wakeUp(); true }
+    })
+    val timeout = runCatching {
+      android.provider.Settings.System.getLong(contentResolver, android.provider.Settings.System.SCREEN_OFF_TIMEOUT)
+    }.getOrDefault(60_000L).coerceIn(5_000L, 30 * 60_000L)
+    handler.removeCallbacksAndMessages(null)
+    handler.postDelayed({ finish() }, timeout + 1_500L)
   }
 
   private fun lockLandscape() {
@@ -111,7 +145,8 @@ class StillDream : DreamService() {
     super.onDreamingStarted()
     val s = scene ?: return
     val p = prefs ?: Prefs(this)
-    if (!Posture.powerOk(this, p.launchPower)) { finish(); return }
+    if (refused) return
+    if (!Posture.powerOk(this, p.launchPower)) { hold(); return }
     if (p.launchPosition == Prefs.LAUNCH_ANY) { begin(s); return }
     // Posé de côté (accéléromètre), ou Flip à demi plié ; à défaut de capteur, l'écran en paysage.
     if (p.flipMode == Prefs.FLIP_AUTO) s.posture.watchHinge()
@@ -119,7 +154,7 @@ class StillDream : DreamService() {
       if (scene !== s) return@sample
       val landscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
       val ok = s.flexAllowed() || (s.posture.sideways ?: landscape)
-      if (ok) begin(s) else finish()
+      if (ok) begin(s) else hold()
     }
   }
 
@@ -167,12 +202,17 @@ class StillDream : DreamService() {
   }
 
   companion object {
-    /** Noir gardé après le pivotement, avant l'entrée et avant la fin. */
-    const val ENTER_BLACK_MS = 350L
-    const val EXIT_BLACK_MS = 250L
+    /**
+     * Noir gardé après le pivotement, avant l'entrée et avant la fin. 0.7.7 : allongé (demandé,
+     * vu sur un Pixel) : l'animation de pivotement du système dure plus longtemps que le
+     * changement de taille de la fenêtre, et on en voyait la fin au début du fondu.
+     */
+    const val ENTER_BLACK_MS = 900L
+    const val EXIT_BLACK_MS = 800L
   }
 
   override fun onDetachedFromWindow() {
+    handler.removeCallbacksAndMessages(null)
     scene?.stop()
     scene = null
     super.onDetachedFromWindow()

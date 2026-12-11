@@ -1,0 +1,1 @@
+Power button works again while charging (Pixel): when Still does not show, the screen stays black, then sleeps. Hide banners (Do Not Disturb) is now off by default. Longer black at entry and exit. No more Preview button, no app icon on the player card.

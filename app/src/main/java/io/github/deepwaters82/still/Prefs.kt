@@ -116,7 +116,8 @@ class Prefs(context: Context) {
 
   /** Masque les bandeaux des autres applis pendant Still (mode Ne pas déranger « Still »). */
   var hideBanners: Boolean
-    get() = bool("hideBanners", true)
+    // Décoché par défaut depuis la 0.7.7 (demandé) : Ne pas déranger seulement si on le choisit.
+    get() = bool("hideBanners", false)
     set(v) = put("hideBanners", v)
 
   /** Pages (glisser de côté : photo, horloge et widgets, grande horloge, agenda) ou écran unique. */

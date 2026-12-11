@@ -162,12 +162,10 @@ class SettingsActivity : Activity() {
 
     content.addView(LinearLayout(this).apply {
       orientation = LinearLayout.HORIZONTAL
-      addView(pillButton("Aperçu", filled = false) {
-        startActivity(Intent(this@SettingsActivity, PreviewActivity::class.java))
-      }.apply { textSize = 16f }, LinearLayout.LayoutParams(0, dpi(56), 1f))
+      // 0.7.7 : plus de bouton Aperçu (jugé inutile) ; Activer seul, sur toute la largeur.
       addView(pillButton("Activer", filled = true) {
         startActivity(Intent(this@SettingsActivity, PreviewActivity::class.java).putExtra(PreviewActivity.EXTRA_LIVE, true))
-      }.apply { textSize = 16f }, LinearLayout.LayoutParams(0, dpi(56), 1f).apply { marginStart = dpi(12) })
+      }.apply { textSize = 16f }, LinearLayout.LayoutParams(0, dpi(56), 1f))
     }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dpi(16) })
     content.addView(label(
       "Activer : Still s'affiche tout de suite, même débranché, et reste allumé jusqu'à ce que vous en sortiez " +
@@ -267,7 +265,7 @@ class SettingsActivity : Activity() {
         "Les autres applis ne passent plus par-dessus Still : Still met le mode Ne pas déranger « Still » le temps de l'affichage, " +
           "aussi avec Activer (son icône apparaît dans la barre d'état), et le retire en sortant. " +
           "Appels et réveils sonnent toujours ; les autres notifications arrivent sans son ni vibration, dans Still. " +
-          "Décochez pour garder les sons et les bandeaux.",
+          "Décoché par défaut : sons et bandeaux restent comme d'habitude.",
         prefs.hideBanners,
       ) { prefs.hideBanners = it; if (!it) Quiet.remove(this@SettingsActivity) })
       addView(toggle("Lecteur", "Musique ou vidéo en cours. Un toucher sur le lecteur le masque, un toucher à droite de l'écran le ramène", prefs.showMedia) { prefs.showMedia = it })
