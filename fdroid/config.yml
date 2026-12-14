@@ -1,11 +1,12 @@
 # Dépôt F-Droid de Still, construit par .github/workflows/fdroid.yml et publié sur GitHub Pages.
 # La clé du dépôt et son mot de passe viennent des secrets du dépôt GitHub (tools/creer-cle-depot.ps1).
 repo_url: https://deepwaters82.github.io/Still/repo
-repo_name: Still, Andromate, Caféine et Game Hive
+repo_name: Still, Andromate, Caféine, Game Hive et Cello
 repo_description: >-
   Still, a StandBy-style screensaver, Andromate, an experimental Material You toolbox,
-  Caféine, a keep-screen-on tile, and Game Hive, a game launcher, signed by their author.
-  Same APKs as the GitHub Releases of DeepWaters82/Still, Andromate, Cafeine and GameHive
+  Caféine, a keep-screen-on tile, Game Hive, a game launcher, and Cello, a charge-level alert,
+  signed by their author.
+  Same APKs as the GitHub Releases of DeepWaters82/Still, Andromate, Cafeine, GameHive and Cello
 repo_icon: icon.png
 archive_older: 0
 keystore: keystore.p12
