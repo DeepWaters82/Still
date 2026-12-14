@@ -1,12 +1,13 @@
-# Construit le dépôt F-Droid de Still et d'Andromate à partir des APK des Releases GitHub
-# des deux dépôts, et le publie sur https://deepwaters82.github.io/Still/repo
+# Construit le dépôt F-Droid de Still, Andromate et Caféine à partir des APK des Releases GitHub
+# de chaque dépôt, et le publie sur https://deepwaters82.github.io/Still/repo
+# Autres applis : listées dans APPS (« Dépôt:identifiant »), avec un checkout par appli plus bas.
 name: Dépôt F-Droid
 
 on:
   release:
     types: [published]
   workflow_dispatch:
-  # Chaque jour : prend aussi les nouvelles Releases d'Andromate (autre dépôt).
+  # Chaque jour : prend aussi les nouvelles Releases des autres dépôts (Andromate, Caféine).
   schedule:
     - cron: "17 5 * * *"
 
@@ -18,6 +19,9 @@ permissions:
 concurrency:
   group: pages
   cancel-in-progress: false
+
+env:
+  APPS: "Andromate:io.github.deepwaters82.andromate Cafeine:io.github.deepwaters82.cafeine"
 
 jobs:
   build:
@@ -39,20 +43,32 @@ jobs:
           mkdir -p fdroid/repo
           gh release list --exclude-drafts --exclude-pre-releases --limit 3 --json tagName -q '.[].tagName' |
             while read -r tag; do gh release download "$tag" --pattern '*.apk' --dir fdroid/repo; done
-          gh release list --repo DeepWaters82/Andromate --exclude-drafts --exclude-pre-releases --limit 3 --json tagName -q '.[].tagName' |
-            while read -r tag; do gh release download "$tag" --repo DeepWaters82/Andromate --pattern '*.apk' --dir fdroid/repo; done
+          for app in $APPS; do
+            repo="DeepWaters82/${app%%:*}"
+            gh release list --repo "$repo" --exclude-drafts --exclude-pre-releases --limit 3 --json tagName -q '.[].tagName' |
+              while read -r tag; do gh release download "$tag" --repo "$repo" --pattern '*.apk' --dir fdroid/repo; done
+          done
           ls -l fdroid/repo
 
       - uses: actions/checkout@v4
         with:
           repository: DeepWaters82/Andromate
-          path: andromate
+          path: apps/Andromate
+
+      - uses: actions/checkout@v4
+        with:
+          repository: DeepWaters82/Cafeine
+          path: apps/Cafeine
 
       - name: Fiches (fastlane)
         run: |
-          mkdir -p fdroid/metadata/io.github.deepwaters82.still fdroid/metadata/io.github.deepwaters82.andromate
+          mkdir -p fdroid/metadata/io.github.deepwaters82.still
           cp -r fastlane/metadata/android/. fdroid/metadata/io.github.deepwaters82.still/
-          cp -r andromate/fastlane/metadata/android/. fdroid/metadata/io.github.deepwaters82.andromate/
+          for app in $APPS; do
+            id="${app#*:}"
+            mkdir -p "fdroid/metadata/$id"
+            cp -r "apps/${app%%:*}/fastlane/metadata/android/." "fdroid/metadata/$id/"
+          done
 
       - name: Construire et signer l'index
         working-directory: fdroid
@@ -71,10 +87,11 @@ jobs:
           mkdir -p site
           cp -r fdroid/repo site/repo
           cat > site/index.html <<'HTML'
-          <!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Still et Andromate — dépôt F-Droid</title>
+          <!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Still, Andromate et Caféine — dépôt F-Droid</title>
           <meta http-equiv="refresh" content="0; url=https://github.com/DeepWaters82/Still#installation">
-          <p>Dépôt F-Droid de <a href="https://github.com/DeepWaters82/Still#installation">Still</a>
-          et d'<a href="https://github.com/DeepWaters82/Andromate#installation">Andromate</a>.</p></html>
+          <p>Dépôt F-Droid de <a href="https://github.com/DeepWaters82/Still#installation">Still</a>,
+          d'<a href="https://github.com/DeepWaters82/Andromate#installation">Andromate</a>
+          et de <a href="https://github.com/DeepWaters82/Cafeine#installation">Caféine</a>.</p></html>
           HTML
 
       - uses: actions/upload-pages-artifact@v3
