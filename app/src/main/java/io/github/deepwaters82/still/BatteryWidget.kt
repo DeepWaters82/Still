@@ -100,7 +100,13 @@ class BatteryWidget(
     val rawPaused = plugged && !full && status == BatteryManager.BATTERY_STATUS_NOT_CHARGING
     val now = android.os.SystemClock.elapsedRealtime()
     if (!rawPaused) pausedSince = 0L else if (pausedSince == 0L) pausedSince = now
-    val paused = rawPaused && now - pausedSince >= PAUSE_AFTER_MS
+    // Raison donnée par Android (extra « android.os.extra.CHARGING_STATUS », Android 15+) :
+    // 1 normale, 2 trop froid, 3 trop chaud, 4 longue durée (Pixel : « Limiter à 80 % »),
+    // 5 adaptative (Pixel : 80 % jusqu'avant le réveil). Relevé sur le Pixel 10a : le réglage
+    // `charge_optimization_mode` n'est pas lisible par une appli, seul cet état l'est.
+    val held = if (plugged && !full) i.getIntExtra("android.os.extra.CHARGING_STATUS", 0) else 0
+    // Pause expliquée par Android : montrée tout de suite ; sinon, seulement si elle dure.
+    val paused = rawPaused && (held in 2..5 || now - pausedSince >= PAUSE_AFTER_MS)
     val charging = !paused && (plugged || status == BatteryManager.BATTERY_STATUS_CHARGING)
     val remaining = if (charging && !full) bm?.computeChargeTimeRemaining() ?: -1L else -1L
     // Limite de charge choisie (protection de la batterie) : on vise elle, pas 100 %.
@@ -109,6 +115,10 @@ class BatteryWidget(
     level.setTextSoft("$pct %")
     detail.setTextSoft(when {
       full -> "Chargée"
+      // Samsung : son seuil (85 % ou choisi) ; Pixel : toujours 80 %.
+      held == 4 -> "Limitée à ${limit ?: 80} %"
+      held == 5 -> "Charge adaptative"
+      held == 2 || held == 3 -> "En pause (température)"
       paused && limit != null && pct >= limit - 1 -> "Limitée à $limit %"
       paused -> "Charge en pause"
       limit != null && pct >= limit -> "Limitée à $limit %"
@@ -505,10 +515,12 @@ class BatteryWidget(
 private const val PAUSE_AFTER_MS = 90_000L
 
 object ChargeLimit {
-  fun percent(context: Context): Int? = runCatching {
+  fun percent(context: Context): Int? = samsung(context)
+
+  /** Samsung : « Protéger la batterie » (85 % par défaut, ou le seuil choisi). */
+  private fun samsung(context: Context): Int? = runCatching {
     val cr = context.contentResolver
     if (android.provider.Settings.Global.getInt(cr, "protect_battery", 0) != 1) null
     else android.provider.Settings.Global.getInt(cr, "battery_protection_threshold", 85).takeIf { it in 50..99 }
   }.getOrNull()
-
 }

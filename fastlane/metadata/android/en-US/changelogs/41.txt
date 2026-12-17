@@ -1,1 +1,1 @@
-"Charging paused" only shows when charging really stops (more than 90 s), no more false pauses. No more Still call card: the system call screen and notifications handle calls. Material You: main colour only, white instead of the secondary colour.
+Charging pause explained: "Limited to 80 %" (Pixel charging optimisation, Samsung protection), adaptive charging or temperature; an unexplained pause only shows after 90 s. No more Still call card: the system call screen handles calls. Material You: main colour only, white instead of the secondary colour.
