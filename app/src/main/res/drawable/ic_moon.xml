@@ -5,10 +5,16 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Recentré à l'œil : milieu entre le centre de gravité du croissant (51,9 ; 59,1) et celui de son cadre (56,6 ; 55,0). -->
+    <!-- 0.7.9 (demandé) : recentré davantage sur le centre de gravité du croissant (51,9 ; 59,1)
+         que sur son cadre (56,6 ; 55,0) : point 65 % / 35 % (53,55 ; 57,66) amené au centre (54 ; 54),
+         et agrandi de 25 % (plus de fond nuit autour). -->
     <group
-        android:translateX="-0.3"
-        android:translateY="-3.1">
+        android:pivotX="53.55"
+        android:pivotY="57.66"
+        android:scaleX="1.25"
+        android:scaleY="1.25"
+        android:translateX="0.45"
+        android:translateY="-3.66">
         <clip-path android:pathData="M57,38 a17,17 0 1,1 0,34 a17,17 0 1,1 0,-34z" />
         <path
             android:fillColor="@color/moon"
