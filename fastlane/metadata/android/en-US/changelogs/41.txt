@@ -1,0 +1,1 @@
+"Charging paused" only shows when charging really stops (more than 90 s), no more false pauses. No more Still call card: the system call screen and notifications handle calls. Material You: main colour only, white instead of the secondary colour.

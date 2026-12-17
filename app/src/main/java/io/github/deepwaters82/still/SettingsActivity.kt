@@ -255,12 +255,6 @@ class SettingsActivity : Activity() {
       addView(appBox)
       showApps()
       addView(toggle(
-        "Appels",
-        "Appel entrant : Répondre ou Refuser sans quitter Still, puis la durée de l'appel. " +
-          "L'appli Téléphone peut aussi afficher son propre écran par-dessus",
-        prefs.showCalls,
-      ) { prefs.showCalls = it })
-      addView(toggle(
         "Masquer les bandeaux",
         "Les autres applis ne passent plus par-dessus Still : Still met le mode Ne pas déranger « Still » le temps de l'affichage, " +
           "aussi avec Activer (son icône apparaît dans la barre d'état), et le retire en sortant. " +

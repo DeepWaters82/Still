@@ -208,8 +208,8 @@ class StillScene(
     if (prefs.showMedia) mediaWatcher.start()
     tick()
     if (prefs.showNotifications) notifications.start()
-    if (prefs.showCalls) calls.start()
-    startTestCalls()
+    // 0.7.8 (demandé) : plus de carte ni de pastille d'appel de Still ; l'écran d'appel et les
+    // notifications du système s'en chargent. Les appels manqués restent dans les notifications.
     handler.postDelayed(minute, 60_000 - System.currentTimeMillis() % 60_000 + 30)
     enter()
   }

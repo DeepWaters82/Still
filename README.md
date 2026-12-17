@@ -12,7 +12,7 @@ Posé de côté sur son chargeur (filaire ou sans fil), le téléphone affiche :
 - les **notifications**, qui arrivent en douceur puis rejoignent une petite pile ; touchez-en une pour la lire en entier, encore une fois pour la ranger ; balayez-la de côté pour passer à la suivante. En option (décochée par défaut), les bandeaux des autres applis ne passent plus par-dessus (mode Ne pas déranger « Still », le temps de l'affichage : appels et réveils sonnent toujours) ;
 - un **lecteur** pour la musique ou la vidéo en cours, coloré d'après la pochette, avec le temps écoulé et la durée ; touchez la barre de progression pour vous déplacer dans le morceau. Touchez la carte pour la masquer, la moitié droite de l'écran pour la ramener. Style **Still**, **Android** (comme le lecteur des Réglages rapides : pochette en fond, barre ondulée) ou **One UI** (comme le volet des Galaxy : pochette assombrie, curseur rond aux couleurs de la pochette, boutons ronds discrets) ;
 - une **liste des notifications** : touchez deux fois une notification ou la pile, la liste reste affichée à côté de l'heure ;
-- les **appels** : une pilule en haut de l'écran pour répondre ou refuser, et les appels manqués au retour.
+- les **appels manqués**, mis en avant au retour (pendant un appel, c'est l'écran d'appel du téléphone qui s'affiche).
 
 **Pages**, comme StandBy : balayez de côté pour passer de la photo à l'horloge et ses widgets (batterie, lecteur, notifications), puis à la **grande horloge** sur tout l'écran (numérique, fine ou épaisse, ou analogique), puis à l'**agenda** (les semaines du mois à gauche, les rendez-vous du jour à droite). Pendant une lecture, une page **Lecteur** s'ajoute après l'horloge : grande pochette, titre, progression et commandes sur tout l'écran. Still se rouvre sur la dernière page vue ; la nuit, il peut s'ouvrir sur la grande horloge. Sur la page photo, touchez la photo pour passer à la suivante. Dans les réglages, cochez les pages à garder (au moins une), ou choisissez « Écran unique » pour garder l'affichage d'avant.
 
@@ -22,7 +22,7 @@ Posé de côté sur son chargeur (filaire ou sans fil), le téléphone affiche :
 
 Chiffres **Fine** (comme One UI) ou **Épaisse** (comme l'horloge d'Android : Roboto Flex très grasse, deux tons), pour toutes les horloges numériques.
 
-Option **Material You** : couleurs tirées du fond d'écran (Android 12+), sur fond toujours noir.
+Option **Material You** : la couleur principale du fond d'écran (Android 12+) pour l'heure et la charge, le reste en blanc, sur fond toujours noir.
 
 La nuit (22 h – 7 h) : normal, rouge sombre, ou écran éteint (touchez-le pour voir l'heure quelques secondes). Touchez deux fois l'écran pour quitter.
 

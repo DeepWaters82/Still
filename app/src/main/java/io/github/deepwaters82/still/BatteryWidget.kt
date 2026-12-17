@@ -94,7 +94,13 @@ class BatteryWidget(
     val plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
     val full = status == BatteryManager.BATTERY_STATUS_FULL || (plugged && pct >= 100)
     // Branché mais à l'arrêt : limite de protection (85 %, 80 %…) ou charge différée.
-    val paused = plugged && !full && status == BatteryManager.BATTERY_STATUS_NOT_CHARGING
+    // 0.7.8 : seulement si ça dure. Un Pixel annonce parfois « ne charge pas » quelques instants
+    // (port USB d'ordinateur trop faible, chargeur qui renégocie) : « Charge en pause » s'affichait
+    // sans raison visible. Relu à chaque minute (refresh) : l'état apparaît en 1,5 à 2,5 min.
+    val rawPaused = plugged && !full && status == BatteryManager.BATTERY_STATUS_NOT_CHARGING
+    val now = android.os.SystemClock.elapsedRealtime()
+    if (!rawPaused) pausedSince = 0L else if (pausedSince == 0L) pausedSince = now
+    val paused = rawPaused && now - pausedSince >= PAUSE_AFTER_MS
     val charging = !paused && (plugged || status == BatteryManager.BATTERY_STATUS_CHARGING)
     val remaining = if (charging && !full) bm?.computeChargeTimeRemaining() ?: -1L else -1L
     // Limite de charge choisie (protection de la batterie) : on vise elle, pas 100 %.
@@ -114,6 +120,9 @@ class BatteryWidget(
     })
     icon.set(pct, charging && !full, paused, full)
   }
+
+  /** Début de l'arrêt de charge annoncé par Android (0 : en charge ou débranché). */
+  private var pausedSince = 0L
 
   private fun duration(ms: Long): String {
     val mins = ceil(ms / 60_000.0).toInt()
@@ -492,6 +501,9 @@ class BatteryWidget(
  * seuil `battery_protection_threshold` : 80, 85, 90 ou 95 %). Relevé sur un S23 (One UI 8).
  * Ailleurs, ou si la clé est illisible : aucune limite connue (null).
  */
+/** Arrêt de charge montré seulement après ce délai (0.7.8). */
+private const val PAUSE_AFTER_MS = 90_000L
+
 object ChargeLimit {
   fun percent(context: Context): Int? = runCatching {
     val cr = context.contentResolver

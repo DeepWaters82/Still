@@ -166,20 +166,23 @@ object Palette {
     if (materialYou && android.os.Build.VERSION.SDK_INT >= 31) {
       fun c(id: Int) = ctx.getColor(id)
       fun a(color: Int, alpha: Int) = (color and 0x00FFFFFF) or (alpha shl 24)
-      // Fond toujours noir (demandé) : Material You ne colore que l'heure, les textes et les widgets.
+      // Fond toujours noir (demandé). 0.7.8 (demandé) : seule la couleur principale (accent1) :
+      // heure, charge, heures de la grande horloge ; le blanc remplace les couleurs secondaire
+      // et tertiaire (date, textes, minutes, fonds de cartes).
       BG = 0xFF000000.toInt()
       CLOCK = c(android.R.color.system_accent1_100)
-      TEXT = c(android.R.color.system_neutral1_50)
-      TEXT_2 = a(c(android.R.color.system_accent2_200), 0xD9)
-      TEXT_3 = a(c(android.R.color.system_accent2_200), 0x73)
-      GLASS = a(c(android.R.color.system_accent2_700), 0x8C)
+      TEXT = 0xF2FFFFFF.toInt()
+      TEXT_2 = 0x99FFFFFF.toInt()
+      TEXT_3 = 0x5CFFFFFF.toInt()
+      GLASS = 0x2EFFFFFF
       CARD = c(android.R.color.system_neutral2_800)
       DARK = a(c(android.R.color.system_neutral1_900), 0xB3)
       GREEN = c(android.R.color.system_accent1_300)
-      AMBER = c(android.R.color.system_accent3_300)
+      // Trotteuse : couleur principale (en blanc, on ne la distinguait plus des aiguilles).
+      AMBER = c(android.R.color.system_accent1_200)
       RED = 0xFFFF6B5E.toInt()
       BIG_H = c(android.R.color.system_accent1_200)
-      BIG_M = c(android.R.color.system_accent3_100)
+      BIG_M = 0xF2FFFFFF.toInt()
     } else {
       BG = 0xFF000000.toInt()
       CLOCK = 0xF2FFFFFF.toInt()
