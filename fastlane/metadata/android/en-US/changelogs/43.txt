@@ -1,0 +1,1 @@
+Swipe a notification card to the right to delete the notification (on the phone too). Swiping left still shows the previous one, or puts the card in the pile.

@@ -430,7 +430,7 @@ class NotificationLayer(
   private var tracker: VelocityTracker? = null
   private val slop = ViewConfiguration.get(card.context).scaledTouchSlop
 
-  /** Gauche : plus ancienne ; droite : plus récente (null : il n'y en a pas). */
+  /** Gauche : plus ancienne (null : il n'y en a pas). La droite supprime la notification ([delete]). */
   private fun neighbor(dir: Int): Notif? {
     val cur = current ?: return null
     val all = (items.values.filter { it.key != cur.key } + cur).sortedByDescending { it.time }
@@ -463,8 +463,8 @@ class NotificationLayer(
         }
         if (dragging) {
           val dir = if (dx < 0) -1 else 1
-          // Rien de ce côté : la carte résiste un peu.
-          val free = neighbor(dir) != null || items.isNotEmpty() || pile.isShown
+          // Rien de ce côté : la carte résiste un peu. À droite, on supprime : toujours libre.
+          val free = dir > 0 || neighbor(dir) != null || items.isNotEmpty() || pile.isShown
           card.translationX = if (free) dx else dx * 0.35f
           card.alpha = 1f - (abs(card.translationX) / card.width.coerceAtLeast(1)).coerceAtMost(1f) * 0.6f
         }
@@ -483,6 +483,7 @@ class NotificationLayer(
         val next = neighbor(dir)
         when {
           e.actionMasked == MotionEvent.ACTION_CANCEL || !far -> springBack()
+          dir > 0 -> delete()
           next != null -> switchTo(dir, next)
           else -> dismiss(toPile = true)
         }
@@ -626,6 +627,47 @@ class NotificationLayer(
 
     val dwell = if (n.missed) 14_000L else 4_500L + minOf(3_500L, 35L * (n.title.length + n.text.length))
     handler.postDelayed(autoDismiss, dwell)
+  }
+
+  /**
+   * Balayage à droite : la carte file à droite et la notification est supprimée, sur le téléphone
+   * aussi (comme un balayage sur l'écran de verrouillage). Le retrait qu'Android annonce ensuite
+   * ([onRemoved]) ne fait plus rien : la carte est déjà en train de partir.
+   */
+  private fun delete() {
+    if (leaving?.isRunning == true) return
+    handler.removeCallbacks(autoDismiss)
+    val n = current ?: return
+    card.animate().cancel()
+    queue.removeAll { it.key == n.key }
+    if (queue.isEmpty()) onCard?.invoke(false)
+    val sx = card.translationX
+    val sa = card.alpha
+    val end = card.width * 1.1f
+    leaving = ValueAnimator.ofFloat(0f, 1f).apply {
+      duration = 380
+      interpolator = Motion.exit
+      addUpdateListener {
+        val t = it.animatedValue as Float
+        card.translationX = sx + (end - sx) * t
+        card.alpha = sa * (1f - t)
+      }
+      addListener(object : android.animation.AnimatorListenerAdapter() {
+        private var cancelled = false
+        override fun onAnimationCancel(animation: android.animation.Animator) { cancelled = true }
+        override fun onAnimationEnd(animation: android.animation.Animator) {
+          if (cancelled) return
+          card.visibility = View.INVISIBLE
+          card.translationX = 0f
+          current = null
+          items.remove(n.key)
+          refreshPile(bump = false)
+          handler.postDelayed({ showNext() }, 250)
+        }
+      })
+      start()
+    }
+    NotificationHub.cancel(n.key)
   }
 
   private fun dismiss(toPile: Boolean) {

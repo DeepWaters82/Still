@@ -49,6 +49,11 @@ object NotificationHub {
 
   fun active(): List<Notif> = service?.snapshot() ?: emptyList()
 
+  /** Supprime la notification sur le téléphone (balayage à droite de la carte). */
+  fun cancel(key: String) {
+    runCatching { service?.cancelNotification(key) }
+  }
+
   fun calls(): List<Call> = service?.calls() ?: emptyList()
 }
 

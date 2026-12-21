@@ -1,0 +1,1 @@
+Balayez une carte de notification vers la droite pour supprimer la notification (sur le téléphone aussi). Vers la gauche, rien ne change : la précédente s'affiche, ou la carte rejoint la pile.
