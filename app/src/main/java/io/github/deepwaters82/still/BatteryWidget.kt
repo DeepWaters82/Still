@@ -110,21 +110,24 @@ class BatteryWidget(
     val charging = !paused && (plugged || status == BatteryManager.BATTERY_STATUS_CHARGING)
     val remaining = if (charging && !full) bm?.computeChargeTimeRemaining() ?: -1L else -1L
     // Limite de charge choisie (protection de la batterie) : on vise elle, pas 100 %.
-    val limit = if (plugged && !full) ChargeLimit.percent(context) else null
+    // Samsung : son seuil (85 % ou choisi) ; Pixel : toujours 80 %, connu seulement par l'état 4.
+    val limit = if (plugged && !full) ChargeLimit.percent(context) ?: (if (held == 4) 80 else null) else null
 
     level.setTextSoft("$pct %")
     detail.setTextSoft(when {
       full -> "Chargée"
-      // Samsung : son seuil (85 % ou choisi) ; Pixel : toujours 80 %.
-      held == 4 -> "Limitée à ${limit ?: 80} %"
-      held == 5 -> "Charge adaptative"
-      held == 2 || held == 3 -> "En pause (température)"
+      // Ces états sont annoncés aussi pendant que la batterie charge encore (relevé : état 4 dès
+      // 78 %) : la raison n'est montrée qu'à l'arrêt, sinon elle cachait le temps restant (0.8.1).
+      paused && held == 5 -> "Charge adaptative"
+      paused && (held == 2 || held == 3) -> "En pause (température)"
+      paused && held == 4 -> "Limitée à $limit %"
       paused && limit != null && pct >= limit - 1 -> "Limitée à $limit %"
       paused -> "Charge en pause"
       limit != null && pct >= limit -> "Limitée à $limit %"
       // Samsung compte déjà le temps jusqu'à la limite (relevé : 5 points en 615 s à 80 %).
       remaining > 0 && limit != null -> "$limit % dans ${duration(remaining)}"
       remaining > 0 -> "Pleine dans ${duration(remaining)}"
+      charging && held == 5 -> "Charge adaptative"
       charging -> "En charge"
       else -> "Sur batterie"
     })

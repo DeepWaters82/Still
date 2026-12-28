@@ -1,0 +1,1 @@
+Corrigé : le temps de charge restant s'affiche de nouveau sur les Pixel limités à 80 % (« Limitée à 80 % » prenait sa place alors que la charge continuait).

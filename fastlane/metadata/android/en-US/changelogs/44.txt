@@ -1,0 +1,1 @@
+Fixed: the charging countdown is back on Pixels limited to 80 % (it was replaced by "Limited to 80 %" while still charging).
