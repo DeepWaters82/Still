@@ -32,6 +32,12 @@ class Posture(context: Context, private val onFold: (Boolean) -> Unit = {}) {
   val sideways: Boolean?
     get() = gravity?.let { g -> abs(g[0]) > 5f && abs(g[0]) > abs(g[1]) }
 
+  /** Debout (portrait) et immobile, donc sur un support et pas dans la main ; mesuré par [sampleNow]. */
+  var standing = false
+    private set
+
+  private fun upright(g: FloatArray) = abs(g[1]) > 5f && abs(g[1]) >= abs(g[0])
+
   private val hingeListener = object : SensorEventListener {
     override fun onSensorChanged(e: SensorEvent) {
       // 180° : ouvert à plat ; 0° : fermé. Entre les deux, debout comme un petit portable.
@@ -95,23 +101,41 @@ class Posture(context: Context, private val onFold: (Boolean) -> Unit = {}) {
    */
   fun sampleNow(timeoutMs: Long): Boolean? {
     val a = accel ?: return null
+    val end = android.os.SystemClock.uptimeMillis() + timeoutMs
     val thread = android.os.HandlerThread("still-posture").apply { start() }
     val latch = java.util.concurrent.CountDownLatch(4)
+    val more = java.util.concurrent.CountDownLatch(12)
+    val lo = FloatArray(3) { Float.MAX_VALUE }
+    val hi = FloatArray(3) { -Float.MAX_VALUE }
     val g = FloatArray(3)
     var seeded = false
     val listener = object : SensorEventListener {
       override fun onSensorChanged(e: SensorEvent) {
         synchronized(g) {
           if (!seeded) { e.values.copyInto(g, 0, 0, 3); seeded = true }
-          for (i in 0..2) g[i] = g[i] * 0.6f + e.values[i] * 0.4f
+          for (i in 0..2) {
+            g[i] = g[i] * 0.6f + e.values[i] * 0.4f
+            lo[i] = minOf(lo[i], e.values[i])
+            hi[i] = maxOf(hi[i], e.values[i])
+          }
         }
         latch.countDown()
+        more.countDown()
       }
       override fun onAccuracyChanged(s: Sensor?, acc: Int) {}
     }
     try {
       sm?.registerListener(listener, a, SensorManager.SENSOR_DELAY_GAME, android.os.Handler(thread.looper))
       latch.await(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+      // Redressé en hauteur : quelques mesures de plus pour savoir s'il est immobile.
+      if (synchronized(g) { seeded && upright(g) }) {
+        val left = end - android.os.SystemClock.uptimeMillis()
+        val got = left > 0 && more.await(left, java.util.concurrent.TimeUnit.MILLISECONDS)
+        synchronized(g) {
+          val shake = (0..2).maxOf { hi[it] - lo[it] }
+          standing = got && upright(g) && shake < STILL_RANGE
+        }
+      }
     } catch (_: Exception) {
     } finally {
       runCatching { sm?.unregisterListener(listener) }
@@ -147,6 +171,9 @@ class Posture(context: Context, private val onFold: (Boolean) -> Unit = {}) {
   }
 
   companion object {
+    /** Écart maximal (m/s²) entre les mesures d'un téléphone immobile ; une main bouge davantage. */
+    private const val STILL_RANGE = 0.2f
+
     /** La charge en cours convient-elle au réglage [power] ([Prefs.POWER_ANY]…) ? */
     fun powerOk(ctx: Context, power: Int): Boolean {
       val plugged = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))

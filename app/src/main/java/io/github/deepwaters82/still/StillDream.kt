@@ -28,8 +28,12 @@ class StillDream : DreamService() {
     // (animation de fermeture), puis extinction.
     val p = Prefs(this)
     prefs = p
-    // Refus : on ne finit plus ici (0.7.7), voir [hold].
-    if (refuseEarly(p)) refused = true
+    // Refus : on ne finit plus ici (0.7.7), voir [hold]… sauf debout et immobile (0.8.2) : sur un
+    // support, c'est la veille automatique, pas l'appui sur Marche/Arrêt ; Android éteint aussitôt.
+    if (refuseEarly(p)) {
+      refused = true
+      if (standing) finish()
+    }
   }
 
   /** Refus certain (charge qui ne convient pas, ou pas posé de côté) ; dans le doute, non. */
@@ -37,6 +41,8 @@ class StillDream : DreamService() {
   /** Posé de côté d'après la mesure de [refuseEarly] (null : pas mesuré ou inconnu). */
   private var earlySideways: Boolean? = null
   private var hasHinge = false
+  /** Debout sur un support (voir [Posture.standing]). */
+  private var standing = false
 
   private fun refuseEarly(p: Prefs): Boolean {
     if (!Posture.powerOk(this, p.launchPower)) return true
@@ -48,6 +54,7 @@ class StillDream : DreamService() {
     // Environ 0,1 s : quelques mesures de l'accéléromètre. Inconnu → on décidera plus tard.
     val side = posture.sampleNow(300)
     earlySideways = side
+    standing = posture.standing
     return side == false
   }
 
